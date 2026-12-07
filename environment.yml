@@ -1,0 +1,15 @@
+name: dcfoot
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - geopandas>=1.0
+  - rasterio>=1.3
+  - rioxarray
+  - xarray
+  - pyarrow
+  - scipy
+  - statsmodels>=0.14
+  - matplotlib
+  - pyyaml
+  - pystac-client
+  - planetary-computer
