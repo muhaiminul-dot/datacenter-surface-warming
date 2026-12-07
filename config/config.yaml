@@ -1,0 +1,49 @@
+# Study configuration: Environmental footprint of the U.S. data center buildout (2010-2025)
+study:
+  start_year: 2010
+  end_year: 2025
+  crs_equal_area: "EPSG:5070"      # CONUS Albers, used for all area/buffer work
+  min_building_area_m2: 10000      # only sites with a main building >= 10,000 m2
+  summer_months: [6, 7, 8]         # JJA composites for surface temperature
+
+paths:
+  raw: "data/raw"
+  processed: "data/processed"
+  results: "results"
+  # Files you place in data/raw by hand (see DATA_MANIFEST.md)
+  pnnl_atlas_gpkg: "data/raw/im3_open_source_data_center_atlas.gpkg"
+  epoch_csv: "data/raw/epoch_data_centers.csv"
+  controls_gpkg: "data/raw/warehouse_candidates.gpkg"   # OSM/Overture warehouses & distribution centers
+  nlcd_dir: "data/raw/annual_nlcd"                       # Annual NLCD C1.1 LndCov / FctImp / SpcChg GeoTIFFs
+  hsg_raster: "data/raw/gnatsgo_hydgrp.tif"              # hydrologic soil group raster (gNATSGO)
+  nwi_gpkg: "data/raw/nwi_wetlands.gpkg"                 # optional, clipped to study sites
+  canopy_dir: "data/raw/canopy_height"                   # optional, Meta/WRI 1 m canopy height tiles
+
+geometry:
+  site_buffer_m: 0          # site = digitised parcel boundary; 0 = use polygon as is
+  ring_inner_m: 1000        # background ring for surface temperature
+  ring_outer_m: 2000
+
+landsat:
+  stac_url: "https://planetarycomputer.microsoft.com/api/stac/v1"
+  collection: "landsat-c2-l2"
+  max_cloud: 30
+  # ST scale/offset from USGS Collection 2 Level-2 (Kelvin)
+  st_scale: 0.00341802
+  st_offset: 149.0
+
+matching:
+  n_controls_per_site: 3
+  caliper_sd: 0.25
+  covariates: [log_area_m2, pre_impervious, pre_tree_frac, pre_crop_frac, lat, lon, construction_year]
+  exact_on: [ecoregion_l1]
+
+runoff:
+  design_storm_mm: 75      # replace with NOAA Atlas 14 2-yr 24-h depth per site when available
+  lambda_ia: 0.2
+
+event_study:
+  leads: 4
+  lags: 6
+  reference: -2      # omitted year; k = -1 is an anticipation (site clearing) year
+  cluster: site_id
